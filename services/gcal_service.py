@@ -34,7 +34,6 @@ def get_google_auth_flow(redirect_uri: str) -> Flow:
 
 
 def _parse_time_range(time_str: str):
-    """將 '12:00 - 12:50' 拆成 ('12:00', '12:50')"""
     parts = [p.strip() for p in time_str.split("-")]
     if len(parts) != 2:
         return None, None
@@ -42,10 +41,6 @@ def _parse_time_range(time_str: str):
 
 
 def sync_schedule_to_gcal(creds_dict: dict, schedule: dict, sem_start_monday: str) -> int:
-    """
-    sem_start_monday: 格式 'YYYY-MM-DD' (Semester Week 1 嘅星期一)
-    回傳成功新增嘅 Event 數量
-    """
     creds = Credentials(**creds_dict)
     service = build("calendar", "v3", credentials=creds)
 
@@ -77,7 +72,6 @@ def sync_schedule_to_gcal(creds_dict: dict, schedule: dict, sem_start_monday: st
                     desc_parts.append(f"Note: {note}")
                 description = "\n".join(desc_parts)
 
-                # 根據實際上堂嘅 Week 逐堂加入日曆（避開無堂嘅週數）
                 for w in weeks:
                     try:
                         w_num = int(w)

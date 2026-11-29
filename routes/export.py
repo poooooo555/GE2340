@@ -12,7 +12,6 @@ os.environ["OAUTHLIB_RELAX_TOKEN_SCOPE"] = "1"
 
 export_bp = Blueprint("export", __name__)
 
-# 改用完整 calendar 權限，先可以幫用家建立獨立嘅副日曆
 SCOPES = ["https://www.googleapis.com/auth/calendar"]
 CLIENT_SECRETS_FILE = "credentials.json"
 
@@ -118,7 +117,6 @@ def gcal_callback():
     service = build("calendar", "v3", credentials=creds)
     action = session.pop("gcal_action", "sync")
 
-    # 動作 A：一鍵刪除所有由本系統建立嘅「Class Timetable」副日曆（方便測試）
     if action == "clear":
         deleted_cals = 0
         cal_list = service.calendarList().list().execute().get("items", [])
@@ -130,7 +128,6 @@ def gcal_callback():
         flash(f"Removed {deleted_cals} 'Class Timetable' calendar(s) from your Google Calendar!")
         return redirect(url_for("main.index"))
 
-    # 動作 B：建立獨立「Class Timetable」副日曆並寫入所有堂課
     temp_path = session.pop("gcal_temp_file", None)
     if not temp_path or not os.path.exists(temp_path):
         flash("Session expired or timetable data not found. Please try again.")
@@ -148,7 +145,6 @@ def gcal_callback():
         if os.path.exists(temp_path):
             os.remove(temp_path)
 
-    # 先開一個專屬副日曆
     new_calendar = {
         "summary": "Class Timetable",
         "description": "Auto-generated class schedule",
